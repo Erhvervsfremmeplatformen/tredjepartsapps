@@ -26,9 +26,9 @@
         <LoginDemo
           :token="token"
           :bruger="bruger"
-          :is-logged-in="isLoggedIn"
           :hash-before-login="hashBeforeLogin"
           @request-token="$emit('requestToken')"
+          @request-logout="$emit('requestLogout')"
         />
         <hr />
         <StorageAPI
@@ -65,7 +65,7 @@
 import { DataEvents, piwikService } from '@erst-vg/piwik-event-wrapper';
 import { DataEmits } from '@erst-vg/piwik-event-wrapper/lib/models/emits.model';
 import { VgDesignWrapper } from '@erst-vg/vg-design-wrapper';
-import { PropType, inject, onMounted, onUnmounted, provide, ref } from 'vue';
+import { PropType, inject, onUnmounted, provide, ref } from 'vue';
 import { Bruger } from '../models/bruger.model';
 import { Variant } from '../models/variant.model';
 import * as slugUtil from '../utils/slug.util';
@@ -92,10 +92,6 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  isLoggedIn: {
-    type: Boolean,
-    default: false
-  },
   bruger: {
     type: Object as PropType<Bruger | null>,
     default: null
@@ -111,10 +107,6 @@ const props = defineProps({
   tekstnoegleCvrNumre: {
     type: Array as PropType<string[]>,
     default: () => []
-  },
-  allowPassivToken: {
-    type: Boolean,
-    default: false
   },
   hashBeforeLogin: {
     type: String,
@@ -152,7 +144,8 @@ const emit = defineEmits([
   DataEvents.CTA_CLICK_EVENT,
   DataEvents.START_EVENT,
   DataEvents.SLUT_EVENT,
-  'requestToken'
+  'requestToken',
+  'requestLogout' // Skal ikke bruges uden tilladelse fra Erhvervsstyrelsen.
 ]);
 
 const step = ref(1);
@@ -163,16 +156,6 @@ const maxStep = ref(3);
  * uanset fra hvilket komponent niveau Piwik service kaldes
  */
 piwikService.init(emit as DataEmits);
-
-onMounted(() => {
-  /*
-    Hvis Virksomhedsguiden tillader at leverandør-applikationen kan bede om en token uden brugeren aktivt gør noget.
-    Prop er først true når bruger har bekræftet leverandør-applikationen og heller ikke ønsker at se login modal
-  */
-  if (props.allowPassivToken) {
-    emit('requestToken');
-  }
-});
 
 onUnmounted(() => {
   window.removeEventListener('hashchange', updateStepFromHash);
