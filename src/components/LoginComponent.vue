@@ -13,8 +13,6 @@
         brugeren kan se uden at være logget ind.
       </p>
       <h3>Props</h3>
-      <h4>isLoggedIn</h4>
-      <p>Boolean flag, som angiver om bruger er logget ind i Virksomhedsguiden eller ej.</p>
       <h4>Bruger</h4>
       <p>
         Model objekt med information om brugeren som fx. navn, entitets ID etc. Se <strong>src/models/bruger.model.ts</strong> for komplet liste af
@@ -30,29 +28,17 @@
       <p>Leverandør-applikationens URL fragment før login flow. Denne prop kan bruges til at navigere til samme hash efter brugeren er logget ind.</p>
       <h3>Events</h3>
       <p>
-        Uanset om brugeren er logget ind eller ej (isLoggedIn), så er token og bruger prop ikke udfyldt til at starte med. Den bliver først
-        tilgængelig når leverandør-applikationen eksplicit anmoder om token. Dette gøres ved at emitte event <i>requestToken</i> til
-        Virksomhedsguiden. Hvis brugeren ikke er logget ind, så vil denne event starte et login forløb i Virksomhedsguiden og ellers bare udfylde
-        token prop.
+        Hvis brugeren ikke er logget ind i Virksomhedsguiden, så kan applikationen anmode om et login. Dette gøres ved at emitte event
+        <i>requestToken</i> til Virksomhedsguiden. Hvis brugeren ikke er logget ind, så vil denne event starte et login forløb i Virksomhedsguiden. Se
+        eksempelbrug i <strong>LoginDemo.vue</strong>.
       </p>
       <pre>this.$emit('requestToken');</pre>
-      <h3>Flow</h3>
-      <p>For en applikation som undersøtter login er forløbet følgende:</p>
-      <ol>
-        <li>Der vises en forside hvor der skal være en knap, som anmoder om token via <i>requestToken</i> event</li>
-        <ol type="A">
-          <li>Hvis brugeren er logget ind, så vil property <i>token</i> blive udfyldt med access token</li>
-          <li>
-            Hvis brugeren ikke er logget ind, så vil Virksomhedsguiden initiere login forløb og brugeren vil vende tilbage til
-            leverandør-applikationen efter succesfuldt login med udfyldt token.
-          </li>
-        </ol>
-        <li>
-          Når token er tilgængelig som prop, kan leverandør-applikationen skifte væk fra forsiden ved at skifte hash i URL. se fane 'Navigation' for
-          mere information
-        </li>
-        <li>Nu kan <i>token</i> og <i>bruger</i> props bruges</li>
-      </ol>
+      <p>
+        Hvis brugeren er logget ind, er det muligt for applikationen at anmode om, at få logget brugeren ud. Dette medvirker dog, at brugeren logges
+        ud på hele Virksomhedsguidens platformen, samt andre systemer som brugeren kunne være logget ind i. Af denne grund må denne funktionalitet
+        ikke benyttes, med mindre man har fået forretningsmæssig tilladelse af Erhvervsstyrelsen. Se eksempelbrug i <strong>LoginDemo.vue</strong>.
+      </p>
+      <pre>this.$emit('requestLogout');</pre>
     </div>
   </div>
 </template>

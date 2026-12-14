@@ -23,7 +23,7 @@
         </div>
       </div>
     </div>
-    <h3>klient</h3>
+    <h3>Klient</h3>
     <p>
       Erhvervsfremmeplatformen udstiller en NPM <a href="https://www.npmjs.com/package/@erst-vg/bucket-json-client" target="_blank">klient</a> til
       kommunikation med Storage API. Service <strong>bucketClientService</strong> fra <strong>@erst-vg/bucket-json-client</strong> bruges til at hente
@@ -56,10 +56,7 @@
           <div>
             <strong>Token: </strong>
             <span>
-              <template v-if="token === TokenStatus.CANCELLED"> Token anmodning blev annulleret </template>
-              <template v-else>
-                {{ accessToken ? 'Har angivet token' : 'Har ikke anmodet om token' }}
-              </template>
+              {{ token ? 'Har angivet token' : 'Har ikke anmodet om token' }}
             </span>
           </div>
         </div>
@@ -80,7 +77,7 @@
       </div>
     </div>
     <template v-else>
-      <div v-if="!accessToken">
+      <div v-if="!token">
         <p>Klik på knappen for at anmode om token, så <strong>bucketClientService</strong> initialiseres</p>
         <button v-if="isLoggedIn" type="button" class="button button-primary" @click="$emit('requestToken')">Anmod om token</button>
         <VgLoginButton v-else @click="$emit('requestToken')" />
@@ -123,7 +120,6 @@ import { bucketClientService } from '@erst-vg/bucket-json-client';
 import { VgLoginButton } from '@erst-vg/vg-design-wrapper';
 import { PropType, Ref, computed, inject, ref, watch } from 'vue';
 import { Role } from '../enums/role.enum';
-import { TokenStatus } from '../enums/tokenStatus.enum';
 import { Bruger } from '../models/bruger.model';
 import { TekstData, Tekster } from '../models/tekster.model';
 import { LOG_PREFIX } from '../utils/log-util';
@@ -163,11 +159,6 @@ const dataVersion = ref(0);
 const pending = ref(false);
 const error = ref(false);
 const redigeringsmode = ref(false);
-
-const accessToken = computed((): string => {
-  const { token } = props;
-  return token === TokenStatus.CANCELLED ? '' : token;
-});
 
 const tekstFromTekstnoegle = computed(() => (data.value?.tekster?.faelles as Tekster)?.eksempel);
 
@@ -245,7 +236,7 @@ const gemData = async (payload: TekstData = data.value!) => {
 
 // Venter på en token som klienten kan initialiseres med
 watch(
-  () => accessToken.value,
+  () => props.token,
   async token => {
     if (token) {
       bucketClientService.init({
